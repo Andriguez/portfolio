@@ -137,7 +137,7 @@ Both suites run in CI on every push and pull request.
 - The backend container runs with a read-only root file system, in development and production.
 - Secrets live in a `.env` file that is not in the repository; gitleaks scans every commit in CI, and the git history was cleaned of an old `.env`, with every secret in it rotated.
 - Dependencies are audited in CI (`pip-audit`, `npm audit`).
-<!-- TODO after WireGuard: "SSH and the admin are only reachable through a WireGuard tunnel; public requests to the admin routes get a 404." -->
+- SSH and the CMS are only reachable through a WireGuard tunnel. The admin lives on `admin.andriguez.dev`, which resolves to the tunnel address and gets its TLS certificate through a Cloudflare DNS challenge. On the public site, the admin, login and 2FA routes and every write to the API return 404.
  
 **Backups**
 - A nightly cron job dumps the database and archives the uploads, then copies both to Cloudflare R2 through an **rclone crypt** remote, so file contents and names are encrypted before they leave the server. Copies older than 14 days are removed.
@@ -167,9 +167,7 @@ docs/                DEPLOY.md, screenshots
 - GUI search matches names only, not page content.
 - An accessibility pass (keyboard navigation, focus states, contrast) is still to do.
 **Next**
-- WireGuard in front of SSH and the admin routes.
 - Automated deploys from CI instead of running `deploy.sh` by hand.
-- The changelog as a file in the root folder, generated from conventional commits with release-please, starting at v1.0.
 - **aeon:** a separate, self-defending security system that the portfolio will connect to (rate rules, metrics, honeypot).
 ## Acknowledgements
  
