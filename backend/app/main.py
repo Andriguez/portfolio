@@ -10,7 +10,7 @@ from slowapi.errors import RateLimitExceeded
 from . import models
 from .database import sessionLocal
 from .limiter import limiter
-from .routers import auth, content, cv, social_links, trash, uploads, vfs
+from .routers import auth, changelog, content, cv, social_links, trash, uploads, vfs
 from .routers.uploads import UPLOAD_DIR
 
 
@@ -56,3 +56,4 @@ app.include_router(content.router)
 app.include_router(cv.router)
 app.include_router(social_links.router)
 app.include_router(trash.router)
+app.include_router(changelog.router)
