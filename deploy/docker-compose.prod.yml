@@ -36,7 +36,9 @@ services:
     volumes: [uploads_data:/app/uploads, cv_data:/app/cv_files]
 
   caddy:
-    image: caddy:2
+    build: ./caddy
+    environment:
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
     depends_on: [backend]
