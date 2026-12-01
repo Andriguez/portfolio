@@ -16,8 +16,7 @@ services:
       retries: 20
 
   backend:
-    build:
-      context: ../backend
+    image: ghcr.io/andriguez/portfolio-backend:${IMAGE_TAG:?IMAGE_TAG is not set}
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
@@ -33,18 +32,23 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     depends_on:
       db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/vfs', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     volumes: [uploads_data:/app/uploads, cv_data:/app/cv_files]
 
   caddy:
-    build: ./caddy
+    image: ghcr.io/andriguez/portfolio-caddy:${IMAGE_TAG:?IMAGE_TAG is not set}
     environment:
       CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
-    depends_on: [backend]
+    depends_on: 
+      backend: { condition: service_healthy }
     volumes:
-      - ./caddy:/etc/caddy:ro
-      - ../frontend/dist:/srv/frontend:ro
       - caddy_data:/data
       - caddy_config:/config
 
