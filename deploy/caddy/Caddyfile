@@ -12,24 +12,19 @@
     }
 }
 
-andriguez.dev {
-    encode zstd gzip
-    request_body {
-        max_size 12MB
-    }
-
-    import security_headers
-
+(app_routes) {
     handle /api/* {
-        reverse_proxy backend:8000 {
+        reverse_proxy backend:8080 {
             header_down -Server
         }
     }
+
     handle /uploads/* {
-        reverse_proxy backend:8000 {
+        reverse_proxy backend:8080 {
             header_down -Server
         }
     }
+
     handle {
         root * /srv/frontend
 
@@ -47,11 +42,61 @@ andriguez.dev {
         rewrite @spaRoute /index.html
         file_server
     }
+}
 
+(error_pages) {
     handle_errors {
         import security_headers
         respond "{err.status_code}: {err.status_text}" {err.status_code}
     }
+}
+
+andriguez.dev {
+    encode zstd gzip
+    request_body {
+        max_size 12MB
+    }
+
+    import security_headers
+
+    route {
+        @adminPaths path /admin /admin/* /api/login /api/login/* /api/2fa/* /api/me /api/logout
+        error @adminPaths 404
+
+        @apiWrites {
+            path /api/*
+            not method GET HEAD OPTIONS
+        }
+        error @apiWrites 404
+
+        import app_routes
+    }
+
+    import error_pages
+}
+
+# only reachable through wireguard
+admin.andriguez.dev {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+    encode zstd gzip
+    request_body {
+        max_size 12MB
+    }
+
+    import security_headers
+
+    route {
+        @outsideTunnel not remote_ip 10.8.0.0/24
+        error @outsideTunnel 404
+
+        redir / /admin
+
+        import app_routes
+    }
+
+    import error_pages
 }
 
 www.andriguez.dev {
