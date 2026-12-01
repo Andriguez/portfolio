@@ -255,18 +255,74 @@ Check that `ssh vps-wg` works in a new window, and that SSH to the public IP tim
 
 **Getting back in if the tunnel breaks:** Hetzner Cloud → the server → **Console** opens a web terminal that doesn't need SSH. From there, check `sudo systemctl status wg-quick@wg0` and `sudo wg show`, or temporarily allow SSH again with `sudo ufw allow OpenSSH`.
  
-## 2. Deploying changes
- 
-1. Commit and push on the PC; wait for CI to be green on `main`.
-2. On the server:
+## 2. Continuous deployment
+
+### How it works
+1. CI (on `main`, after all checks pass) pushes
+   `ghcr.io/andriguez/portfolio-backend:<sha>` and `ghcr.io/andriguez/portfolio-caddy:<sha>`.
+2. `portfolio-deploy.timer` runs `deploy/deploy.sh` every 5 minutes.
+3. The script asks the GitHub API for the newest successful CI run on `main`. If that commit is already deployed, it exits.
+4. Otherwise it: checks out that commit (so the compose file matches the images), pulls the images, runs `backup.sh`, writes the SHA to `deploy/.deployed`, and runs `docker compose up -d --wait`.
+5. If the backend healthcheck does not pass, the unit fails. The failed commit is not retried: fix forward with a new push, or roll back manually.
+
+The packages on ghcr.io are public, so the server pulls without credentials.
+
+### First-time setup
 ```bash
-cd /srv/portfolio/deploy
-./deploy.sh
+sudo apt install -y jq
+cd ~/portfolio && git pull --ff-only
+./deploy/deploy.sh                      # first deploy, by hand
+sudo cp <units> /etc/systemd/system/    # or create them as below
+sudo systemctl daemon-reload
+sudo systemctl enable --now portfolio-deploy.timer
 ```
- 
-`deploy.sh` takes a backup first, then pulls the latest code and rebuilds and restarts the containers. Database migrations run automatically when the backend container starts (`alembic upgrade head`).
-<!-- TODO: check this summary against what deploy.sh actually does, and add the frontend step -->
- 
+
+`/etc/systemd/system/portfolio-deploy.service`
+```ini
+[Unit]
+Description=Deploy newest green commit of andriguez.dev
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=<user>
+ExecStart=/bin/bash /srv/portfolio/deploy/deploy.sh
+TimeoutStartSec=15min
+```
+
+`/etc/systemd/system/portfolio-deploy.timer`
+```ini
+[Unit]
+Description=Check for a new green commit every 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target
+```
+
+### Day to day
+| Task | Command |
+|---|---|
+| See the deploy log | `journalctl -u portfolio-deploy -n 50` |
+| Follow a deploy live | `journalctl -fu portfolio-deploy` |
+| Next timer run | `systemctl list-timers portfolio-deploy.timer` |
+| Deploy now | `sudo systemctl start portfolio-deploy` |
+| Roll back | `./deploy/deploy.sh <old-sha>` |
+| Pause deploys | `sudo systemctl stop portfolio-deploy.timer` |
+| Compose commands | `dcp ps`, `dcp logs backend` (alias below) |
+
+```bash
+alias dcp='docker compose --env-file /srv/portfolio/deploy/.env --env-file /srv/portfolio/deploy/.deployed -f /srv/portfolio/deploy/docker-compose.prod.yml'
+```
+
+### Notes
+- A rollback restores the code, **not the database**. If a migration ran, restore from the backup taken right before the deploy.
+- Images older than 7 days are pruned, so recent SHAs can be rolled back to quickly. Older ones are pulled again from ghcr.io.
+- New ghcr.io packages start out private. If an image is ever renamed, set the new package to Public and link it to the repo. 
 Check afterwards:
  
 ```bash
