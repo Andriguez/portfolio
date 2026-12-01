@@ -141,12 +141,19 @@ Both suites run in CI on every push and pull request.
  
 **Backups**
 - A nightly cron job dumps the database and archives the uploads, then copies both to Cloudflare R2 through an **rclone crypt** remote, so file contents and names are encrypted before they leave the server. Copies older than 14 days are removed.
-## Deployment and operations
- 
-- Changes go one way: **PC → GitHub → server**. Nothing is edited on the server by hand; `deploy/deploy.sh` applies changes and takes a backup first.
-- Server setup, deploys, the backup schedule and the restore procedure are documented in [`docs/DEPLOY.md`](docs/DEPLOY.md).
-- An external uptime monitor watches the site and the API.
-- The server is being hardened against the CIS Ubuntu Linux Level 1 benchmark, with Lynis and Docker Bench scans before and after.
+## CI/CD
+
+Every push and pull request runs lint, dependency audits, migration checks, tests (Vitest and pytest), secret scanning (gitleaks) and Docker builds.
+
+On `main`, once every check passes, CI builds two images and pushes them to GitHub Container Registry, tagged with the commit SHA:
+
+- `portfolio-backend`: the FastAPI app
+- `portfolio-caddy`: Caddy with the built frontend and the Caddyfile included
+
+The server pulls these images itself. A systemd timer checks every 5 minutes for the newest green commit on `main`, takes a backup, and restarts the stack on those images. The server never builds anything, and no inbound connection is needed.
+
+Why pull-based: a webhook or SSH push from CI would need an open inbound route and a deploy credential stored in GitHub. With pulling, the server only runs images that passed CI, and GitHub holds no access to the server.
+
 ## Project structure
  
 ```
