@@ -1,29 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 cd "$(dirname "$0")"
-DC="docker compose -f docker-compose.prod.yml"
 
-echo "backup before deploy"
-/bin/bash "$(dirname "$0")/backup.sh" || { echo "backup failed, deploy aborted"; exit 1; }
+REPO="andriguez/portfolio"
+DC="docker compose --env-file .env --env-file .deployed -f docker-compose.prod.yml"
 
-echo "pulling last version repo"
-git pull --ff-only
+touch .deployed
 
-[ -f ../frontend/dist/index.html ] || { echo "frontend/dist is missing: upload the build first"; exit 1; }
+TARGET="${1:-$(curl -fsS --max-time 10 \
+    "https://api.github.com/repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" \
+    | jq -r '.workflow_runs[0].head_sha // empty')}"
+[[ "$TARGET" =~ ^[0-9a-f]{40}$ ]] || { echo "no valid comit sha: '$TARGET'"; exit 1; }
 
-echo "building and starting image"
-$DC up -d --build
-$DC exec caddy caddy reload --config /etc/caddy/Caddyfile
+CURRENT=$(sed -n 's/^IMAGE_TAG=//p' .deployed)
+[ "$TARGET" = "$CURRENT" ] && exit 0
 
-echo "waiting for the backend"
-sleep 8
-$DC ps
-$DC logs --tail 15 backend
+echo "deploying $TARGET (current: ${CURRENT:-none})"
+git fetch --quiet origin
+git reset --quiet --hard "$TARGET"
 
-echo "checking the API"
-$DC exec -T caddy wget -qO- -T 5 http://backend:8000/api/vfs > /dev/null \
-  || { echo "backend does not answer: check '$DC logs backend'"; exit 1; }
+export IMAGE_TAG="$TARGET"
+$DC pull
+/bin/bash ./backup.sh || { echo "backup failed, deploy aborted"; exit 1; }
+echo "IMAGE_TAG=$TARGET" > .deployed
 
-echo "cleaning old images"
-docker image prune -f
+$DC up -d --remove-orphans --wait --wait-timeout 120 \
+    || { echo "UNHEALTHY. Roll back with ./deploy.sh $CURRENT"; exit 1; }
+
+docker image prune -af --filter "until=168h" > /dev/null
+echo "deployed $TARGET"
