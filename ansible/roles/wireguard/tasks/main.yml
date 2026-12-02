@@ -11,6 +11,14 @@
     group: root
     mode: "0700"
 
+- name: Remove leftover key files (if existing)
+  ansible.builtin.file:
+    path: "/etc/wireguard/{{ item }}"
+    state: absent
+  loop:
+    - server.key
+    - server.pub
+
 - name: Write wg0.conf
   ansible.builtin.template:
     src: wg0.conf.j2
