@@ -1,0 +1,5 @@
+firewall_rules:
+  - { port: "22", proto: tcp, interface: wg0 } # ssh only through WireGUard
+  - { port: "80", proto: tcp }
+  - { port: "443", proto: any }
+  - { port: "51820", proto: udp } # WireGuard
