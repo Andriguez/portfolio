@@ -4,3 +4,4 @@ app_repo: https://github.com/andriguez/portfolio.git
 app_backup_dir: /srv/backups
 app_rclone_version: "1.75.2"
 app_rclone_sha256: "efbfe852181f7191eb3c9043ed1ab49c9b2d0ba045c61c926a5da111c939ec5c"
+app_github_user: andriguez
