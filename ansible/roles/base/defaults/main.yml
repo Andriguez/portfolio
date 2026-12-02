@@ -1,0 +1,7 @@
+base_timezone: "Etc/UTC"
+base_reboot_time: "04:30"
+base_packages:
+  - curl
+  - git
+  - jq
+  - unattended-upgrades
