@@ -1,0 +1,4 @@
+app_user: deploy
+app_dir: /srv/portfolio
+app_repo: https://github.com/andriguez/portfolio.git
+app_backup_dir: /srv/backups

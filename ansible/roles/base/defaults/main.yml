@@ -5,3 +5,4 @@ base_packages:
   - git
   - jq
   - unattended-upgrades
+  - acl

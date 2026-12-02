@@ -1,0 +1,81 @@
+- name: Create the deploy service account
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: true
+    home: "/home/{{ app_user }}"
+    groups: docker
+    append: true
+
+- name: Create the app + backup dirs
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0750"
+  loop:
+    - "{{ app_dir }}"
+    - "{{ app_backup_dir }}"
+
+- name: Clone the repository for the first time
+  ansible.builtin.git:
+    repo: "{{ app_repo }}"
+    dest: "{{ app_dir }}"
+    version: main
+    update: false
+  become: true
+  become_user: "{{ app_user }}"
+
+- name: Write the app's .env
+  ansible.builtin.copy:
+    content: "{{ vault_app_env }}"
+    dest: "{{ app_dir }}/deploy/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+  diff: false
+
+- name: Create the rclone config dir
+  ansible.builtin.file:
+    path: "/home/{{ app_user }}/.config/rclone"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0700"
+
+- name: Write the rclone config
+  ansible.builtin.copy:
+    content: "{{ vault_rclone_conf_b64 | b64decode }}"
+    dest: "/home/{{ app_user }}/.config/rclone/rclone.conf"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+  diff: false
+
+- name: Schedule the daily backup
+  ansible.builtin.cron:
+    name: portfolio backup
+    user: "{{ app_user }}"
+    minute: "15"
+    hour: "3"
+    job: "/bin/bash {{ app_dir }}/deploy/backup.sh >> {{ app_backup_dir }}/backup.log 2>&1"
+
+- name: Install the deploy service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - portfolio-deploy.service
+    - portfolio-deploy.timer
+  notify: Reload systemd
+
+- name: Enable the deploy timer
+  ansible.builtin.systemd_service:
+    name: portfolio-deploy.timer
+    enabled: true
+    state: started

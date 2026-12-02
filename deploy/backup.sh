@@ -3,7 +3,7 @@ set -euo pipefail
 set -a; source "$(dirname "$0")/.env"; set +a
 
 cd "$(dirname "$0")"
-DC="docker compose -f docker-compose.prod.yml"
+DC="docker compose --env-file .env --env-file .deployed -f docker-compose.prod.yml"
 DEST=/srv/backups
 STAMP=$(date +%F-%H%M)
 
