@@ -28,7 +28,7 @@ export function TypewriterText({
             if (i >= text.length) clearInterval(interval);
         }, speed);
         return () => clearInterval(interval);
-    }, [text, speed]);
+    }, [text, speed, skip]);
 
     return <div className={`log-line`} style={{ color: `var(--${color})` }}>{revealed}</div>;
 }

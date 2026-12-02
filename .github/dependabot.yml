@@ -9,11 +9,11 @@ updates:
     directory: /backend/app
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
-
-  - package-ecosystem: docker
-    directory: /backend
-    schedule: { interval: weekly }
-
+  
   - package-ecosystem: github-actions
     directory: /
+    schedule: { interval: weekly }
+
+  - package-ecosystem: docker
+    directories: ["/backend", "/deploy/caddy"]
     schedule: { interval: weekly }

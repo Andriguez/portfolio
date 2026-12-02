@@ -1,3 +1,7 @@
+{
+	admin off
+}
+
 (security_headers) {
     header {
         defer
