@@ -37,6 +37,17 @@
     mode: "0600"
   diff: false
 
+- name: Download rclone
+  ansible.builtin.get_url:
+    url: "https://downloads.rclone.org/v{{ app_rclone_version }}/rclone-v{{ app_rclone_version }}-linux-amd64.deb"
+    dest: "/var/cache/rclone-v{{ app_rclone_version }}.deb"
+    checksum: "sha256:{{ app_rclone_sha256 }}"
+    mode: "0644"
+
+- name: Install rclone
+  ansible.builtin.apt:
+    deb: "/var/cache/rclone-v{{ app_rclone_version }}.deb"
+
 - name: Create the rclone config dir
   ansible.builtin.file:
     path: "/home/{{ app_user }}/.config/rclone"
