@@ -452,3 +452,37 @@ env -i HOME=/home/<user> PATH=/usr/bin:/bin /bin/bash /srv/portfolio/deploy/back
 | `admin.andriguez.dev` doesn't resolve at home | The router blocks DNS answers with private addresses. Add `DNS = 1.1.1.1` under `[Interface]` in the device's tunnel config |
 | Admin site gives 404 with the tunnel on | Caddy doesn't see the tunnel address; check `sudo wg show` for a recent handshake |
  
+## Server configuration (Ansible)
+
+The server is described in `ansible/`: base packages and automatic updates, SSH
+hardening, ufw, Docker, WireGuard, and the app (service account, repo, `.env`,
+rclone, backup cron, deploy timer). Run it from WSL/Linux on the admin machine,
+over WireGuard:
+
+```bash
+cd ansible
+ansible-playbook -i inventory.ini site.yml --check --diff -K -J   # preview
+ansible-playbook -i inventory.ini site.yml --diff -K -J           # apply
+```
+
+`-K` asks for the sudo password, `-J` for the vault password.
+
+### Accounts
+- `deploy`: service account. No password, no login shell, no sudo. Owns `/srv/portfolio`
+  and `/srv/backups`, runs the deploy timer and the backup cron, member of `docker`
+  (root-equivalent: accepted, see Security notes).
+
+Compose commands go through `deploy`:
+```bash
+alias dcp='sudo -u deploy docker compose --env-file /srv/portfolio/deploy/.env --env-file /srv/portfolio/deploy/.deployed -f /srv/portfolio/deploy/docker-compose.prod.yml'
+```
+
+### Checks
+| Check | Command |
+|---|---|
+| Server matches the playbook | `ansible-playbook ... --check --diff -K -J` → `changed=0` |
+| Nothing owned by the wrong user | `sudo find /srv/portfolio /srv/backups ! -user deploy` → empty |
+
+### Pinned versions to review periodically
+rclone (`rclone_version` + `rclone_sha256` in `roles/app/defaults`), the xcaddy
+Cloudflare plugin (Caddy Dockerfile), the Docker apt key checksum.

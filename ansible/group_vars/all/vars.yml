@@ -1,0 +1,11 @@
+wg_private_key: "{{ vault_wg_private_key }}"
+
+wg_address: "10.8.0.1/24"
+wg_port: 51820
+wg_peers:
+  - name: pc
+    public_key: "dSnZGlpGcS1jyKiFBq6QCp9ujhVNiiRXxjTa7Q8yeS4="
+    allowed_ips: "10.8.0.2/32"
+  - name: phone
+    public_key: "l2KbUTxfD6x30PaHY1CJisXlGwqmE+EhtKOB2HVdQj8="
+    allowed_ips: "10.8.0.3/32"

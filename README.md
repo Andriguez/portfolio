@@ -41,6 +41,8 @@ flowchart LR
 - **FastAPI** serves the content API and the CMS endpoints, and handles authentication.
 - **MySQL** stores the content tree, CV metadata and the 2FA data. It is only reachable on the internal Docker network.
 - Everything runs with **Docker Compose** on a single Hetzner VPS.
+- Server configuration: Ansible (roles for base, SSH, firewall, Docker, WireGuard and the app).
+
 ## Tech stack
  
 | Layer | Technology |
@@ -170,7 +172,6 @@ docs/                DEPLOY.md, screenshots
 ## Known issues and next steps
  
 **Known issues**
-- When no 2FA is enrolled, the password alone gives full access. This is intended for development; production has 2FA enrolled.
 - GUI search matches names only, not page content.
 - An accessibility pass (keyboard navigation, focus states, contrast) is still to do.
 **Next**

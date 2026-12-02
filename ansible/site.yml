@@ -1,0 +1,10 @@
+- name: Configure portfolio server
+  hosts: portfolio
+  become: true
+  roles:
+    - base
+    - ssh
+    - firewall
+    - docker
+    - wireguard
+    - app

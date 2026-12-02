@@ -18,3 +18,4 @@ __pycache__/
 .idea/
 
 deploy/.deployed
+ansible/group_vars/all/vault.yml
