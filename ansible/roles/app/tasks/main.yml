@@ -68,7 +68,7 @@
 
 - name: Auth header for GitHub API
   ansible.builtin.copy:
-    content: "Authorzation: Bearer {{ vault_deploy_github_token }}\n"
+    content: "Authorization: Bearer {{ vault_deploy_github_token }}\n"
     dest: "/home/{{ app_user }}/.config/portfolio/github-auth-header"
     owner: "{{ app_user }}"
     group: "{{ app_user }}"
