@@ -22,6 +22,9 @@ services:
     cap_drop: ["ALL"]
     read_only: true
     tmpfs: ["/tmp"]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     environment:
       DATABASE_URL: mysql+pymysql://portfolio_user:${MYSQL_PASSWORD}@db:3306/portfolio
       JWT_SECRET: ${JWT_SECRET}
@@ -42,9 +45,19 @@ services:
 
   caddy:
     image: ghcr.io/andriguez/portfolio-caddy:${IMAGE_TAG:?IMAGE_TAG is not set}
+    restart: unless-stopped
+    cap_drop: ["ALL"]
+    cap_add: ["NET_BIND_SERVICE"]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    pids_limit: 200
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     environment:
       CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
-    restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
     depends_on: 
       backend: { condition: service_healthy }
