@@ -28,6 +28,62 @@
   become: true
   become_user: "{{ app_user }}"
 
+- name: Fetch over HTTPS
+  community.general.git_config:
+    scope: local
+    repo: "{{ app_dir }}"
+    name: remote.origin.url
+    value: "{{ app_repo }}"
+  become: true
+  become_user: "{{ app_user }}"
+
+- name: Create the deploy user's config directories
+  ansible.builtin.file:
+    path: "/home/{{ app_user }}/{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0700"
+  loop:
+    - .config
+    - .config/portfolio
+    - .docker
+
+- name: Git credentials for fetching
+  ansible.builtin.copy:
+    content: "https://{{ app_github_user }}:{{ vault_deploy_github_token }}@github.com\n"
+    dest: "/home/{{ app_user }}/.git-credentials"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+  diff: false
+
+- name: Tell git to use the stored credentials
+  community.general.git_config:
+    scope: global
+    name: credential.helper
+    value: store
+  become: true
+  become_user: "{{ app_user }}"
+
+- name: Auth header for GitHub API
+  ansible.builtin.copy:
+    content: "Authorzation: Bearer {{ vault_deploy_github_token }}\n"
+    dest: "/home/{{ app_user }}/.config/portfolio/github-auth-header"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+  diff: false
+
+- name: Registry login for ghcr.io
+  ansible.builtin.copy:
+    content: "{{ {'auths': {'ghcr.io': {'auth': (app_github_user ~ ':' ~ vault_deploy_ghcr_token) | b64encode}}} | to_nice_json }}\n"
+    dest: "/home/{{ app_user }}/.docker/config.json"
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: "0600"
+  diff: false
+
 - name: Write the app's .env
   ansible.builtin.copy:
     content: "{{ vault_app_env }}"
