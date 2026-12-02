@@ -41,7 +41,7 @@ flowchart LR
 - **FastAPI** serves the content API and the CMS endpoints, and handles authentication.
 - **MySQL** stores the content tree, CV metadata and the 2FA data. It is only reachable on the internal Docker network.
 - Everything runs with **Docker Compose** on a single Hetzner VPS.
-- Server configuration: Ansible (roles for base, SSH, firewall, Docker, WireGuard and the app).
+- Server configuration: Ansible (roles for base, SSH, firewall, Docker, WireGuard and the app; secrets in ansible-vault).
 
 ## Tech stack
  
@@ -152,7 +152,7 @@ On `main`, once every check passes, CI builds two images and pushes them to GitH
 - `portfolio-backend`: the FastAPI app
 - `portfolio-caddy`: Caddy with the built frontend and the Caddyfile included
 
-The server pulls these images itself. A systemd timer checks every 5 minutes for the newest green commit on `main`, takes a backup, and restarts the stack on those images. The server never builds anything, and no inbound connection is needed.
+The server pulls these images itself, using read-only tokens. A systemd timer checks every 5 minutes for the newest green commit on `main`, takes a backup, and restarts the stack on those images. The server never builds anything, and no inbound connection is needed.
 
 Why pull-based: a webhook or SSH push from CI would need an open inbound route and a deploy credential stored in GitHub. With pulling, the server only runs images that passed CI, and GitHub holds no access to the server.
 
@@ -167,6 +167,7 @@ backend/
 deploy/              Docker Compose files, Caddyfile, deploy.sh, backup.sh
 docs/                DEPLOY.md, screenshots
 .github/workflows/   CI
+ansible/             Ansible roles, variables and tasks
 ```
  
 ## Known issues and next steps
@@ -175,7 +176,6 @@ docs/                DEPLOY.md, screenshots
 - GUI search matches names only, not page content.
 - An accessibility pass (keyboard navigation, focus states, contrast) is still to do.
 **Next**
-- Automated deploys from CI instead of running `deploy.sh` by hand.
 - **aeon:** a separate, self-defending security system that the portfolio will connect to (rate rules, metrics, honeypot).
 ## Acknowledgements
  
