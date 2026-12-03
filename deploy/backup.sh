@@ -28,4 +28,7 @@ find "$DEST" -type f \( -name 'db-*.sql.gz' -o -name 'files-*.tgz' \) -mtime +14
 rclone copy "$DEST" r2crypt: --max-age 2d
 
 echo "done: $DEST"
-[ -n "${BACKUP_HEARTBEAT_URL:-}" ] && curl -fsS -m 10 --retry 3 "$BACKUP_HEARTBEAT_URL" > /dev/null
+
+if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
+ curl -fsS -m 10 --retry 3 "$BACKUP_HEARTBEAT_URL" > /dev/null`
+fi
