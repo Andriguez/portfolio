@@ -16,7 +16,7 @@
     - { direction: outgoing, policy: allow }
     - { direction: routed, policy: deny }
 
-- name: Set loggin level
+- name: Set logging level
   community.general.ufw:
     logging: low
 

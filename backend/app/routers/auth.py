@@ -40,7 +40,7 @@ def start_session(response: Response):
         httponly=True,
         secure=COOKIE_SECURE,
         samesite="lax",
-        max_age=60 * 60 * 12,
+        max_age=7200,
     )
 
 

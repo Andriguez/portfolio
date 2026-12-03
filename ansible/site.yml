@@ -4,7 +4,7 @@
   roles:
     - base
     - ssh
-    - firewall
     - docker
     - wireguard
+    - firewall
     - app
