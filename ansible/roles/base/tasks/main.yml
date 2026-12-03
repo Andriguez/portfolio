@@ -28,3 +28,29 @@
     owner: root
     group: root
     mode: "0644"
+
+- name: Create swap file
+  ansible.builtin.command: fallocate -l 2G /swapfile
+  args:
+    creates: /swapfile
+  notify: Enable new swap file
+
+- name: Restrict swap file
+  ansible.builtin.file:
+    path: /swapfile
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Enable swap at boot
+  ansible.posix.mount:
+    path: none
+    src: /swapfile
+    fstype: swap
+    opts: sw
+    state: present
+
+- name: Use swap only under memory pressure
+  ansible.posix.sysctl:
+    name: vm.swappiness
+    value: "10"
