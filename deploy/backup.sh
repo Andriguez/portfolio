@@ -30,5 +30,5 @@ rclone copy "$DEST" r2crypt: --max-age 2d
 echo "done: $DEST"
 
 if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
- curl -fsS -m 10 --retry 3 "$BACKUP_HEARTBEAT_URL" > /dev/null`
+ curl -fsS -m 10 --retry 3 "$BACKUP_HEARTBEAT_URL" > /dev/null
 fi
