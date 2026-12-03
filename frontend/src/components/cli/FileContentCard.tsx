@@ -1,12 +1,10 @@
-import { useNodeBody } from "../../hooks/useVfs.ts";
+import { useFileContent } from "../../hooks/useVfs.ts";
 import type { VfsFile } from "../../types/vfs"
 import {SafeHtml} from "../SafeHtml.tsx";
 
 export function FileContentCard({ file }: { file: VfsFile }) {
-    const fileId = file.id ?? 0;
-    const content = useNodeBody(fileId);
+    const content = useFileContent(file);
 
-    if (file.id === undefined) return <div className="error">couldn't load this page.</div>
     if (content.status === "loading") return <div className="loading"> loading..</div>
     if (content.status === "error") return <div className="error">couldn't load this page.</div>
 

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import type { VfsNode, VfsFolder } from "../types/vfs";
+import type { VfsNode, VfsFolder, VfsFile } from "../types/vfs";
 import { fetchVfsTree } from "../api/vfs.ts";
 import { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../api/client.ts";
@@ -138,11 +138,11 @@ type BodyState =
 const cache = new Map<number, NodeContent>();
 type Fetched = { id: number; state: BodyState };
 
-export function useNodeBody(id: number): BodyState {
+export function useNodeBody(id: number | undefined): BodyState {
     const [fetched, setFetched] = useState<Fetched | null>(null);
 
     useEffect(() => {
-        if (cache.has(id)) return;
+        if (id === undefined || cache.has(id)) return;
 
         let cancelled = false;
         apiFetch(`/api/vfs/${id}`)
@@ -161,8 +161,17 @@ export function useNodeBody(id: number): BodyState {
         return () => { cancelled = true; };
     }, [id]);
 
-    const cached = cache.get(id);
+    const cached = id === undefined ? undefined : cache.get(id);
     if (cached) return { status: "ready", ...cached };
-    if (fetched?.id === id) return fetched.state;
+    if (fetched && fetched?.id === id) return fetched.state;
     return { status: "loading" };
+}
+
+export function useFileContent(file: VfsFile): BodyState {
+    const fetched = useNodeBody(file.id)
+    if (file.id === undefined) {
+        return file.content ? { status: "ready", ...file.content } : { status: "error" }
+    }
+
+    return fetched
 }

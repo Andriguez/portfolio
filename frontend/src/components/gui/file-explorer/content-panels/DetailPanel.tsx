@@ -3,11 +3,10 @@ import { X } from "lucide-react";
 import {SafeHtml} from "../../../SafeHtml.tsx";
 import { CvViewer } from "./CvViewer.tsx";
 import { TrashViewer } from "./TrashViewer.tsx";
-import { useNodeBody } from "../../../../hooks/useVfs.ts";
+import { useFileContent } from "../../../../hooks/useVfs.ts";
 
 export function DetailPanel({ file, onClose }: { file: VfsFile; onClose: () => void }) {
-    const fileId = file.id ?? 0;
-    const content = useNodeBody(fileId);
+    const content = useFileContent(file);
 
     return (
     file.cv ? (
