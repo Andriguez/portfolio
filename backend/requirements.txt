@@ -10,5 +10,5 @@ slowapi==0.1.10
 pyotp==2.12.2
 alembic==1.20.1
 PyJWT==2.15.1
-httpx==0.28.1
+httpx==0.29.0
 markdown==3.11.4
