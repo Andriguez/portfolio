@@ -19,7 +19,7 @@ FAIL_TTL = 600
 MAX_CHARS = 200_000
 
 EMPTY_HTML = "<p>nothing here yet. history starts at v1.0</p>"
-ERROR_HTML = "<p>couldn't reach the archive.."
+ERROR_HTML = "<p>couldn't reach the archive..</p>"
 RELEASE_HEADING = re.compile(r"^## \[\d+\.\d+\.\d+\]", re.MULTILINE)
 LATEST = re.compile(r"^## \[(\d+\.\d+\.\d+)\]", re.MULTILINE)
 

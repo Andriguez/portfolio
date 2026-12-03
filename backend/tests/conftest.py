@@ -7,7 +7,7 @@ import pyotp
 TEST_PASSWORD = "test-password"
 ENCODED_PASSWORD = TEST_PASSWORD.encode()
 
-JWT_SECRET = os.environ.setdefault("JWT_SECRET", "test-secret-not-real-0123456789")
+JWT_SECRET = os.environ.setdefault("JWT_SECRET", "test-secret-not-real-for-testing-012345678900")
 ADMIN_PASSWORD_HASH = os.environ.setdefault("ADMIN_PASSWORD_HASH", bcrypt.hashpw(ENCODED_PASSWORD, bcrypt.gensalt()).decode())
 DATABASE_URL = os.environ.setdefault("DATABASE_URL", "mysql+pymysql://test:test@localhost/test")
 CORS_ORIGINS=os.environ.setdefault("CORS_ORIGINS", "true")

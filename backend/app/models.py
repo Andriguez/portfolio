@@ -71,7 +71,7 @@ class SocialLink(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)
-    url = Column(String(255), nullable=False)
+    url = Column(String(500), nullable=False)
 
 
 class AdminSecurity(Base):
