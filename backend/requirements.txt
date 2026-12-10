@@ -3,7 +3,7 @@ uvicorn[standard]==0.55.0
 sqlalchemy==2.1.9
 pymysql==1.2.4
 cryptography==50.0.2
-bcrypt==5.0.0
+bcrypt==5.1.0
 python-multipart==0.0.34
 pydantic==2.14.4
 slowapi==0.1.10
